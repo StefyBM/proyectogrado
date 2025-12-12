@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Elecciones Presidenciales - UENID</title>
+  <style>
+    :root{
+      --bg1: #0f172a;
+      --accent: #6ee7b7;
+      --accent-2: #60a5fa;
+      --card: rgba(255,255,255,0.95);
+      --glass: rgba(255,255,255,0.08);
+      --muted: #6b7280;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, #0ea5a5, transparent),
+                  linear-gradient(180deg,#0f172a 0%, #071024 60%);
+      color:#0b1220;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px;
+    }
+    .app{width:100%;max-width:1100px}
+
+    header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo-small{width:64px;height:64px;border-radius:12px;object-fit:cover;box-shadow:0 8px 30px rgba(0,0,0,0.4)}
+    h1{margin:0;color:white;font-size:20px}
+    nav{display:flex;gap:10px}
+    .nav-btn{background:transparent;border:1px solid rgba(255,255,255,0.12);color:white;padding:8px 12px;border-radius:10px;cursor:pointer}
+    .nav-btn:hover{background:rgba(255,255,255,0.04)}
+
+    .page{display:none;background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.95));border-radius:16px;padding:28px;box-shadow:0 12px 40px rgba(2,6,23,0.6)}
+    .page.active{display:block}
+
+    .hero{display:flex;gap:24px;align-items:center}
+    .hero-left{flex:1}
+    .hero-right{flex:1;text-align:center}
+    .hero h2{color:#05204a;margin:8px 0;font-size:28px}
+    .hero p{color:var(--muted);margin:12px 0}
+    .cta{display:inline-block;padding:12px 20px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#05204a;font-weight:700;border:none;cursor:pointer}
+    .cta:hover{transform:translateY(-3px)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:18px}
+
+    .card{
+      background:var(--card);
+      padding:16px;
+      border-radius:12px;
+      box-shadow:0 6px 18px rgba(2,6,23,0.08);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .card img{
+      width:100%;
+      height:auto;
+      border-radius:10px;
+      object-fit:contain;
+      background:white;
+    }
+
+    .card h3{margin:0}
+    .lista{font-weight:700;color:#0b1220;background:linear-gradient(90deg,#fff, #f2f8ff);display:inline-block;padding:6px 10px;border-radius:8px}
+    .propuesta{color:var(--muted);font-size:14px}
+
+    .voto-box{max-width:760px;margin:auto;display:flex;gap:18px;flex-direction:column}
+    .input, .select{padding:12px;border-radius:10px;border:1px solid #d1d5db;font-size:15px}
+    .btn-primary{padding:12px 18px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-2));cursor:pointer;font-weight:700}
+    .btn-ghost{background:transparent;border:1px solid #cbd5e1;padding:10px;border-radius:10px}
+
+    .post{display:flex;gap:16px;align-items:center}
+    .post img{width:96px;height:96px;border-radius:16px}
+
+    .admin{margin-top:12px;display:flex;gap:8px;align-items:center}
+    .admin select{padding:10px;border-radius:8px}
+
+    .result-list{margin-top:12px}
+    .result-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid #eef2ff;background:#fff;margin-bottom:8px}
+
+    footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+
+    @media (max-width:700px){.hero{flex-direction:column}.hero-right{order:-1}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <img src="logo.jpg" alt="logo" class="logo-small">
+        <div>
+          <h1>Elecciones Del Consejo Estudiantil - UENID</hh1>
+          <div style="font-size:12px;color:#cfe9e0">Unidad Educativa Nicolás Infante Díaz · Votación escolar</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn" data-target="portada">Portada</button>
+        <button class="nav-btn" data-target="propuestas">Propuestas</button>
+        <button class="nav-btn" data-target="votar">Ejercer Voto</button>
+      </nav>
+    </header>
+
+    <!-- PORTADA -->
+    <section id="portada" class="page active">
+      <div class="hero">
+        <div class="hero-left">
+          <h2>ELECCIONES DEL CONSEJO ESTUDIANTIL<br>UNIDAD EDUCATIVA NICOLÁS INFANTE DÍAZ</h2>
+          <p>Fecha: <strong id="fechaActual"></strong></p>
+          <p>Como infantinos participemos en la construccion de nuestra unidad educativa. Tu voto cuenta y fortalece la democracia estudiantil.</p>
+          <div style="margin-top:14px">
+            <button class="cta" data-target="propuestas">Ver propuestas</button>
+            <button class="btn-ghost" onclick="document.querySelector('[data-target=votar]').click()" style="margin-left:8px">Ir a votar</button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <img src="cole.jpg" alt="urna" style="width:100%;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.2)">
+        </div>
+      </div>
+      <div style="margin-top:18px;color:var(--muted);font-size:14px">Integrantes: Bastidas Nathaly · Bozada Stefany · Loor Denisse · Tenorio Tatiana</div>
+    </section>
+
+    <!-- PROPUESTAS -->
+    <section id="propuestas" class="page">
+      <h2 style="text-align:center">Propuestas de las candidatas a Presidenta</h2>
+      <div class="grid" id="gridPropuestas"></div>
+      <div style="text-align:center;margin-top:18px">
+        <button class="btn-primary" id="irAVotarDesdePropuestas">EJERCER VOTO</button>
+      </div>
+    </section>
+
+    <!-- VOTACIÓN -->
+    <section id="votar" class="page">
+      <h2 style="text-align:center">Ejercer Voto</h2>
+      <div class="voto-box">
+        <div style="text-align:center;color:var(--muted)">Ingresa tu cédula y elige a la candidata de tu preferencia. Solo se permite un voto por cédula.</div>
+        <input id="cedulaInput" class="input" placeholder="Ingresa cédula" />
+
+        <div>
+          <label style="display:block;margin-bottom:6px">Selecciona a la candidata:</label>
+          <select id="candidataSelect" class="select"></select>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="btn-primary" id="botonVotar">VOTAR</button>
+          <button class="btn-ghost" id="btnLimpiar">LIMPIAR</button>
+        </div>
+
+        <div id="mensajeVoto" style="color:red;min-height:24px"></div>
+
+        <div id="postVoto" style="display:none" class="card post">
+          <img src="Votos.jpg" alt="gracias">
+          <div>
+            <h3>¡Gracias por participar!</h3>
+            <p style="color:var(--muted)">Ya no podrás votar de nuevo con esta cédula.</p>
+
+            <div class="admin">
+              <label for="adminAccion">Menú:</label>
+              <select id="adminAccion">
+                <option value="">-- Acciones (administrador) --</option>
+                <option value="ver">Ver votos</option>
+                <option value="borrar">Borrar votos</option>
+              </select>
+              <button class="btn-ghost" id="ejecutarAccion">Ejecutar</button>
+            </div>
+
+            <div id="adminResultado" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div id="resultadosContainer" style="display:none" class="card">
+          <h3>Resultados</h3>
+          <div id="listaResultados" class="result-list"></div>
+          <div style="text-align:right;margin-top:8px"><strong>Total de votos: <span id="totalVotos">0</span></strong></div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer>Proyecto de grado · Unidad Educativa Nicolás Infante Díaz</footer>
+  </div>
+
+<script>
+const CONTRASENA_ADMIN = 'UENID2025';
+const CONTRASENA_RESULTADOS = 'RESULTADOS123';
+
+const candidatas = [
+  {id:1,nombre:'Bastidas Torres Nathaly Cristina',lista:'NCBT',numero:1,foto:'Nathaly.jpg',propuesta:[
+    'Mejorar espacios de estudio.',
+    'Programas de apoyo académico.',
+    'Actividades culturales y deportivas.'
+  ]},
+  {id:2,nombre:'Bozada Marín Stefany Johanna',lista:'SJBM',numero:2,foto:'Pocoyo.jpg',propuesta:[
+    'Consejo estudiantil activo.',
+    'Proyectos ambientales.',
+    'Liderazgo y comunicación.'
+  ]},
+  {id:3,nombre:'Loor Ramos Denisse Eleana',lista:'DELR',numero:3,foto:'Loor.jpg',propuesta:[
+    'Seguridad en el plantel.',
+    'Talleres extracurriculares.',
+    'Campañas de salud.'
+  ]},
+  {id:4,nombre:'Tenorio Bustamante Tatiana Andreina',lista:'TATB',numero:4,foto:'Tenorio.jpg',propuesta:[
+    'Incentivos académicos.',
+    'Renovar espacios comunes.',
+    'Ferias de emprendimiento.'
+  ]}
+];
+
+document.getElementById('fechaActual').innerText = new Date().toLocaleDateString();
+
+document.querySelectorAll('[data-target]').forEach(btn=>{
+  btn.addEventListener('click',()=>showPage(btn.dataset.target))
+});
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+const grid = document.getElementById('gridPropuestas');
+candidatas.forEach(c=>{
+  const card = document.createElement('div');
+  card.className='card';
+  card.innerHTML = `
+    <img src="${c.foto}" alt="${c.nombre}">
+    <h3>${c.nombre}</h3>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="lista">Lista ${c.numero}</span>
+      <div style="color:var(--muted);font-size:13px;margin-left:auto">${c.lista}</div>
+    </div>
+    <ul class="propuesta">${c.propuesta.map(p=>`<li>${p}</li>`).join('')}</ul>
+  `;
+  grid.appendChild(card);
+});
+
+document.getElementById('irAVotarDesdePropuestas').addEventListener('click',()=>{
+  showPage('votar');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+const select = document.getElementById('candidataSelect');
+candidatas.forEach(c=>{
+  const opt=document.createElement('option');
+  opt.value=c.id;
+  opt.innerText=`${c.nombre} — Lista ${c.numero}`;
+  select.appendChild(opt);
+});
+
+
+const blanco = document.createElement('option');
+blanco.value = "blanco";
+blanco.innerText = "VOTO EN BLANCO";
+select.appendChild(blanco);
+
+const nulo = document.createElement('option');
+nulo.value = "nulo";
+nulo.innerText = "VOTO NULO";
+select.appendChild(nulo);
+/* FIN DEL AGREGADO */
+
+const botonVotar = document.getElementById('botonVotar');
+const btnLimpiar = document.getElementById('btnLimpiar');
+const mensaje = document.getElementById('mensajeVoto');
+const postVoto = document.getElementById('postVoto');
+const resultadosContainer = document.getElementById('resultadosContainer');
+
+botonVotar.addEventListener('click',()=>{
+  const cedula = document.getElementById('cedulaInput').value.trim();
+
+
+  const idCand = select.value;
+
+  if(!cedula){ mensaje.innerText='Por favor ingresa tu cédula.'; return; }
+
+  const votantes = JSON.parse(localStorage.getItem('votantes')||'[]');
+  if(votantes.includes(cedula)){
+    mensaje.innerText='Esta cédula ya ha votado.'; return;
+  }
+
+  votantes.push(cedula);
+  localStorage.setItem('votantes',JSON.stringify(votantes));
+
+  const votos = JSON.parse(localStorage.getItem('votos')||'{}');
+  votos[idCand] = (votos[idCand]||0)+1;
+  localStorage.setItem('votos',JSON.stringify(votos));
+
+  mensaje.innerText='';
+  postVoto.style.display='flex';
+  resultadosContainer.style.display='none';
+  document.getElementById('cedulaInput').value='';
+});
+
+btnLimpiar.addEventListener('click',()=>{
+  document.getElementById('cedulaInput').value='';
+  mensaje.innerText='';
+});
+
+document.getElementById('ejecutarAccion').addEventListener('click',()=>{
+  const accion = document.getElementById('adminAccion').value;
+  if(!accion){ alert('Selecciona una acción.'); return; }
+
+  if(accion==='ver'){
+    const clave = prompt('Contraseña para ver resultados:');
+    if(clave===CONTRASENA_RESULTADOS){ mostrarResultados(); }
+    else alert('Contraseña incorrecta.');
+  }
+  else if(accion==='borrar'){
+    const clave = prompt('Contraseña de administrador:');
+    if(clave===CONTRASENA_ADMIN){
+      localStorage.removeItem('votantes');
+      localStorage.removeItem('votos');
+      alert('Datos borrados.');
+      postVoto.style.display='none';
+      resultadosContainer.style.display='none';
+    }
+    else alert('Contraseña incorrecta.');
+  }
+});
+
+function mostrarResultados(){
+  const votos = JSON.parse(localStorage.getItem('votos')||'{}');
+  const total = Object.values(votos).reduce((a,b)=>a+(b||0),0);
+  const lista = document.getElementById('listaResultados');
+  lista.innerHTML='';
+
+  candidatas.forEach(c=>{
+    const v = votos[c.id]||0;
+    const por = total?((v/total)*100).toFixed(2):0;
+
+    const div = document.createElement('div');
+    div.className='result-item';
+    div.innerHTML = `
+      <div><strong>${c.nombre}</strong>
+      <div style='font-size:13px;color:var(--muted)'>Lista ${c.numero} · ${c.lista}</div></div>
+      <div>${v} votos<br><small>${por}%</small></div>
+    `;
+    lista.appendChild(div);
+  });
+
+ 
+  const votoBlanco = votos["blanco"] || 0;
+  const porBlanco = total ? ((votoBlanco / total) * 100).toFixed(2) : 0;
+  const divBlanco = document.createElement('div');
+  divBlanco.className='result-item';
+  divBlanco.innerHTML = `
+    <div><strong>VOTO EN BLANCO</strong></div>
+    <div>${votoBlanco} votos<br><small>${porBlanco}%</small></div>
+  `;
+  lista.appendChild(divBlanco);
+
+
+  const votoNulo = votos["nulo"] || 0;
+  const porNulo = total ? ((votoNulo / total) * 100).toFixed(2) : 0;
+  const divNulo = document.createElement('div');
+  divNulo.className='result-item';
+  divNulo.innerHTML = `
+    <div><strong>VOTO NULO</strong></div>
+    <div>${votoNulo} votos<br><small>${porNulo}%</small></div>
+  `;
+  lista.appendChild(divNulo);
+
+  document.getElementById('totalVotos').innerText = total;
+  resultadosContainer.style.display='block';
+}
+</script>
+</body>
+</html>
